@@ -29,7 +29,7 @@
         "data": {
           "host": "Host",
           "port": "Port",
-          "framer": "Ramkowanie",
+          "framer": "Format ramki",
           "unit_id": "Unit ID"
         },
         "data_description": {
