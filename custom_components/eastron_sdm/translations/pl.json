@@ -1,0 +1,466 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Eastron SDM",
+        "description": "Jak osiągalny jest ten licznik?",
+        "menu_options": {
+          "serial": "Port szeregowy RS485",
+          "tcp": "TCP (bramka lub licznik Modbus TCP)"
+        }
+      },
+      "serial": {
+        "title": "Połączenie szeregowe",
+        "description": "Wszystkie liczniki na jednej magistrali RS485 muszą mieć tę samą prędkość transmisji, parzystość i bity stopu. Różnią się tylko Unit ID.",
+        "data": {
+          "device": "Port szeregowy",
+          "baudrate": "Prędkość transmisji",
+          "parity": "Parzystość",
+          "stopbits": "Bity stopu",
+          "unit_id": "Unit ID"
+        },
+        "data_description": {
+          "device": "Konwerter USB-RS485, na przykład /dev/ttyUSB0.",
+          "unit_id": "Adres Modbus licznika, od 1 do 247. Widoczny na liczniku w menu ustawień Modbus."
+        }
+      },
+      "tcp": {
+        "title": "Połączenie TCP",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "framer": "Format ramki",
+          "unit_id": "Unit ID"
+        },
+        "data_description": {
+          "framer": "Wybierz RTU over TCP dla bramki szeregowej, takiej jak ser2net lub adapter Waveshare, a Modbus TCP dla licznika, który obsługuje go natywnie.",
+          "unit_id": "Adres Modbus licznika, od 1 do 247."
+        }
+      },
+      "model": {
+        "title": "Który to licznik?",
+        "description": "Ten licznik nie podaje kodu modelu, co jest normalne dla SDM120CT i SDM230. Wybierz model, aby użyć właściwej mapy rejestrów.",
+        "data": {
+          "model": "Model"
+        }
+      },
+      "model_unknown_code": {
+        "title": "Który to licznik?",
+        "description": "Licznik zgłosił kod modelu {meter_code}, którego ta integracja nie rozpoznaje. Wybierz model, aby użyć właściwej mapy rejestrów.",
+        "data": {
+          "model": "Model"
+        }
+      },
+      "model_provisional_code": {
+        "title": "Który to licznik?",
+        "description": "Licznik zgłosił kod modelu {meter_code}. Żadna instrukcja nie dokumentuje tego kodu, ale był już zgłaszany przez {detected}, który jest wstępnie wybrany. Potwierdź, jeśli to właśnie ten licznik jest podłączony, albo wybierz właściwy model — od niego zależy mapa rejestrów.",
+        "data": {
+          "model": "Model"
+        }
+      },
+      "model_mismatch": {
+        "title": "Który to licznik?",
+        "description": "Ten wpis jest ustawiony jako {configured}, ale licznik zgłasza kod {meter_code} — kod modelu {detected}. Te dwa modele mają różne mapy rejestrów, więc tylko jeden z nich odczytuje ten licznik poprawnie. {detected} jest wstępnie wybrany; zostaw {configured}, jeśli wiesz, że zgłaszany kod jest błędny.",
+        "data": {
+          "model": "Model"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Brak odpowiedzi od tego Unit ID. Sprawdź okablowanie, polaryzację A/B, prędkość transmisji i adres Modbus ustawiony w liczniku.",
+      "invalid_link": "Dane połączenia są niekompletne.",
+      "bus_settings_conflict": "Ten port jest już używany z innymi ustawieniami linii. Wszystkie liczniki na jednej magistrali RS485 muszą mieć wspólną prędkość transmisji, parzystość i bity stopu."
+    },
+    "abort": {
+      "already_configured": "Ten licznik jest już skonfigurowany.",
+      "different_meter": "To inny licznik niż ten, dla którego utworzono ten wpis.",
+      "reconfigure_successful": "Licznik został ponownie skonfigurowany."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Odpytywanie",
+        "data": {
+          "scan_interval": "Interwał odczytu"
+        },
+        "data_description": {
+          "scan_interval": "Jak często odczytywać ten licznik. Liczniki na wspólnym porcie czekają na siebie w kolejce jednego połączenia, więc krótki interwał przy wielu licznikach może zapchać magistralę."
+        }
+      }
+    }
+  },
+  "selector": {
+    "framer": {
+      "options": {
+        "socket": "Modbus TCP",
+        "rtu": "RTU over TCP"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_entry": {
+      "message": "Zapisane dane połączenia są niekompletne."
+    },
+    "bus_settings_conflict": {
+      "message": "Nie można otworzyć magistrali: {error}"
+    },
+    "poll_failed": {
+      "message": "Błąd odczytu licznika: {error}"
+    },
+    "reset_demand_failed": {
+      "message": "Nie udało się skasować maksymalnego zapotrzebowania: {error}"
+    }
+  },
+  "issues": {
+    "model_mismatch": {
+      "title": "{name} może mieć ustawiony zły model",
+      "description": "{name} jest skonfigurowany jako {configured}, ale licznik zgłasza kod {meter_code} — kod modelu {detected}. Te dwa modele mają różne mapy rejestrów, więc każda wartość jest czytana spod złego adresu, a zły adres daje wiarygodnie wyglądającą liczbę zamiast błędu.\n\nAby to naprawić, skonfiguruj licznik ponownie: Ustawienia → Urządzenia oraz usługi → Eastron SDM → menu ⋮ licznika → Skonfiguruj ponownie. Kreator zaproponuje {detected} do potwierdzenia. Jeśli wiesz, że {configured} jest właściwy, a zgłaszany kod nie, zostaw tam {configured} i zignoruj ten komunikat."
+    }
+  },
+  "entity": {
+    "button": {
+      "reset_demand": {
+        "name": "Kasuj maksymalne zapotrzebowanie"
+      }
+    },
+    "sensor": {
+      "active_power": {
+        "name": "Moc czynna"
+      },
+      "active_power_l1": {
+        "name": "Moc czynna L1"
+      },
+      "active_power_l2": {
+        "name": "Moc czynna L2"
+      },
+      "active_power_l3": {
+        "name": "Moc czynna L3"
+      },
+      "apparent_power": {
+        "name": "Moc pozorna"
+      },
+      "apparent_power_l1": {
+        "name": "Moc pozorna L1"
+      },
+      "apparent_power_l2": {
+        "name": "Moc pozorna L2"
+      },
+      "apparent_power_l3": {
+        "name": "Moc pozorna L3"
+      },
+      "average_current": {
+        "name": "Prąd średni"
+      },
+      "average_current_thd": {
+        "name": "THD prądu średniego"
+      },
+      "average_voltage_ll": {
+        "name": "Napięcie średnie L-L"
+      },
+      "average_voltage_ln": {
+        "name": "Napięcie średnie L-N"
+      },
+      "average_voltage_thd_ll": {
+        "name": "THD napięcia średniego L-L"
+      },
+      "average_voltage_thd_ln": {
+        "name": "THD napięcia średniego L-N"
+      },
+      "baud_rate": {
+        "name": "Prędkość transmisji"
+      },
+      "current": {
+        "name": "Prąd"
+      },
+      "current_demand": {
+        "name": "Zapotrzebowanie prądu"
+      },
+      "current_demand_l1": {
+        "name": "Zapotrzebowanie prądu L1"
+      },
+      "current_demand_l2": {
+        "name": "Zapotrzebowanie prądu L2"
+      },
+      "current_demand_l3": {
+        "name": "Zapotrzebowanie prądu L3"
+      },
+      "current_l1": {
+        "name": "Prąd L1"
+      },
+      "current_l2": {
+        "name": "Prąd L2"
+      },
+      "current_l3": {
+        "name": "Prąd L3"
+      },
+      "current_thd_l1": {
+        "name": "THD prądu L1"
+      },
+      "current_thd_l2": {
+        "name": "THD prądu L2"
+      },
+      "current_thd_l3": {
+        "name": "THD prądu L3"
+      },
+      "export_active_energy": {
+        "name": "Energia czynna oddana"
+      },
+      "export_active_energy_l1": {
+        "name": "Energia czynna oddana L1"
+      },
+      "export_active_energy_l2": {
+        "name": "Energia czynna oddana L2"
+      },
+      "export_active_energy_l3": {
+        "name": "Energia czynna oddana L3"
+      },
+      "export_reactive_energy": {
+        "name": "Energia bierna oddana"
+      },
+      "export_reactive_energy_l1": {
+        "name": "Energia bierna oddana L1"
+      },
+      "export_reactive_energy_l2": {
+        "name": "Energia bierna oddana L2"
+      },
+      "export_reactive_energy_l3": {
+        "name": "Energia bierna oddana L3"
+      },
+      "export_system_power_demand": {
+        "name": "Zapotrzebowanie mocy oddawanej"
+      },
+      "frequency": {
+        "name": "Częstotliwość"
+      },
+      "import_active_energy": {
+        "name": "Energia czynna pobrana"
+      },
+      "import_active_energy_l1": {
+        "name": "Energia czynna pobrana L1"
+      },
+      "import_active_energy_l2": {
+        "name": "Energia czynna pobrana L2"
+      },
+      "import_active_energy_l3": {
+        "name": "Energia czynna pobrana L3"
+      },
+      "import_reactive_energy": {
+        "name": "Energia bierna pobrana"
+      },
+      "import_reactive_energy_l1": {
+        "name": "Energia bierna pobrana L1"
+      },
+      "import_reactive_energy_l2": {
+        "name": "Energia bierna pobrana L2"
+      },
+      "import_reactive_energy_l3": {
+        "name": "Energia bierna pobrana L3"
+      },
+      "import_system_power_demand": {
+        "name": "Zapotrzebowanie mocy pobieranej"
+      },
+      "line_settings": {
+        "name": "Ustawienia linii"
+      },
+      "maximum_current_demand": {
+        "name": "Maksymalne zapotrzebowanie prądu"
+      },
+      "maximum_current_demand_l1": {
+        "name": "Maksymalne zapotrzebowanie prądu L1"
+      },
+      "maximum_current_demand_l2": {
+        "name": "Maksymalne zapotrzebowanie prądu L2"
+      },
+      "maximum_current_demand_l3": {
+        "name": "Maksymalne zapotrzebowanie prądu L3"
+      },
+      "maximum_export_system_power_demand": {
+        "name": "Maksymalne zapotrzebowanie mocy oddawanej"
+      },
+      "maximum_import_system_power_demand": {
+        "name": "Maksymalne zapotrzebowanie mocy pobieranej"
+      },
+      "maximum_neutral_current_demand": {
+        "name": "Maksymalne zapotrzebowanie prądu w przewodzie N"
+      },
+      "maximum_total_system_apparent_power_demand": {
+        "name": "Maksymalne zapotrzebowanie całkowitej mocy pozornej"
+      },
+      "maximum_total_system_power_demand": {
+        "name": "Maksymalne zapotrzebowanie całkowitej mocy"
+      },
+      "maximum_total_system_reactive_power_demand": {
+        "name": "Maksymalne zapotrzebowanie całkowitej mocy biernej"
+      },
+      "net_active_energy": {
+        "name": "Energia czynna netto"
+      },
+      "neutral_current": {
+        "name": "Prąd w przewodzie N"
+      },
+      "neutral_current_demand": {
+        "name": "Zapotrzebowanie prądu w przewodzie N"
+      },
+      "node_address": {
+        "name": "Adres węzła"
+      },
+      "phase_angle": {
+        "name": "Kąt fazowy"
+      },
+      "phase_angle_l1": {
+        "name": "Kąt fazowy L1"
+      },
+      "phase_angle_l2": {
+        "name": "Kąt fazowy L2"
+      },
+      "phase_angle_l3": {
+        "name": "Kąt fazowy L3"
+      },
+      "power_factor": {
+        "name": "Współczynnik mocy"
+      },
+      "power_factor_l1": {
+        "name": "Współczynnik mocy L1"
+      },
+      "power_factor_l2": {
+        "name": "Współczynnik mocy L2"
+      },
+      "power_factor_l3": {
+        "name": "Współczynnik mocy L3"
+      },
+      "reactive_power": {
+        "name": "Moc bierna"
+      },
+      "reactive_power_l1": {
+        "name": "Moc bierna L1"
+      },
+      "reactive_power_l2": {
+        "name": "Moc bierna L2"
+      },
+      "reactive_power_l3": {
+        "name": "Moc bierna L3"
+      },
+      "resettable_export_active_energy": {
+        "name": "Kasowalna energia czynna oddana"
+      },
+      "resettable_export_reactive_energy": {
+        "name": "Kasowalna energia bierna oddana"
+      },
+      "resettable_import_active_energy": {
+        "name": "Kasowalna energia czynna pobrana"
+      },
+      "resettable_import_reactive_energy": {
+        "name": "Kasowalna energia bierna pobrana"
+      },
+      "resettable_total_active_energy": {
+        "name": "Kasowalna energia czynna całkowita"
+      },
+      "resettable_total_reactive_energy": {
+        "name": "Kasowalna energia bierna całkowita"
+      },
+      "sum_of_line_currents": {
+        "name": "Suma prądów fazowych"
+      },
+      "total_active_energy": {
+        "name": "Energia czynna całkowita"
+      },
+      "total_active_energy_l1": {
+        "name": "Energia czynna całkowita L1"
+      },
+      "total_active_energy_l2": {
+        "name": "Energia czynna całkowita L2"
+      },
+      "total_active_energy_l3": {
+        "name": "Energia czynna całkowita L3"
+      },
+      "total_ampere_hours": {
+        "name": "Amperogodziny całkowite"
+      },
+      "total_apparent_energy": {
+        "name": "Energia pozorna całkowita"
+      },
+      "total_export_active_power": {
+        "name": "Całkowita moc czynna oddawana"
+      },
+      "total_import_active_power": {
+        "name": "Całkowita moc czynna pobierana"
+      },
+      "total_reactive_energy": {
+        "name": "Energia bierna całkowita"
+      },
+      "total_reactive_energy_l1": {
+        "name": "Energia bierna całkowita L1"
+      },
+      "total_reactive_energy_l2": {
+        "name": "Energia bierna całkowita L2"
+      },
+      "total_reactive_energy_l3": {
+        "name": "Energia bierna całkowita L3"
+      },
+      "total_system_apparent_power": {
+        "name": "Całkowita moc pozorna"
+      },
+      "total_system_apparent_power_demand": {
+        "name": "Zapotrzebowanie całkowitej mocy pozornej"
+      },
+      "total_system_phase_angle": {
+        "name": "Całkowity kąt fazowy"
+      },
+      "total_system_power": {
+        "name": "Całkowita moc czynna"
+      },
+      "total_system_power_demand": {
+        "name": "Zapotrzebowanie całkowitej mocy"
+      },
+      "total_system_power_factor": {
+        "name": "Całkowity współczynnik mocy"
+      },
+      "total_system_reactive_power": {
+        "name": "Całkowita moc bierna"
+      },
+      "total_system_reactive_power_demand": {
+        "name": "Zapotrzebowanie całkowitej mocy biernej"
+      },
+      "voltage": {
+        "name": "Napięcie"
+      },
+      "voltage_l1": {
+        "name": "Napięcie L1"
+      },
+      "voltage_l1_l2": {
+        "name": "Napięcie L1-L2"
+      },
+      "voltage_l2": {
+        "name": "Napięcie L2"
+      },
+      "voltage_l2_l3": {
+        "name": "Napięcie L2-L3"
+      },
+      "voltage_l3": {
+        "name": "Napięcie L3"
+      },
+      "voltage_l3_l1": {
+        "name": "Napięcie L3-L1"
+      },
+      "voltage_thd_l1": {
+        "name": "THD napięcia L1"
+      },
+      "voltage_thd_l1_l2": {
+        "name": "THD napięcia L1-L2"
+      },
+      "voltage_thd_l2": {
+        "name": "THD napięcia L2"
+      },
+      "voltage_thd_l2_l3": {
+        "name": "THD napięcia L2-L3"
+      },
+      "voltage_thd_l3": {
+        "name": "THD napięcia L3"
+      },
+      "voltage_thd_l3_l1": {
+        "name": "THD napięcia L3-L1"
+      }
+    }
+  }
+}
